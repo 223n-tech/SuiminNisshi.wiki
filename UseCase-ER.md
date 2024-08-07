@@ -6,55 +6,47 @@ left to right direction
 
 ' 登場人物
 rectangle Actor {
-actor :利用者: as MU
-actor :医療関係者: as MED
+  actor :利用者: as MU
+  actor :医療関係者: as MED
 }
 
 ' ユースケース
 rectangle APP {
-usecase (アプリを起動する) as UC1_1
 
+  usecase (アプリを起動する) as AppStartup
 
-rectangle Menu {
-usecase (メニューを開く) as UC_Main
+  rectangle Menu {
+    usecase (メニューを開く)   as Menu_1
+    usecase (アプリを終了する) as Menu_2
+    usecase (日誌を表示する)   as Menu_3
+    usecase (設定を表示する)   as Menu_4
+  }
+
+  rectangle Nisshi {
+    usecase (日誌を編集する)         as Nisshi_1
+    usecase (日誌を保存する)         as Nisshi_2
+    usecase (日誌をPDF保存する)      as ExportPDF
+    usecase (メニューに戻る)         as Nisshi_4
+  }
+
+  rectangle PrintoutNisshi {
+    usecase (日誌を医療関係者に渡す) as ToMED
+  }
+
+  rectangle Setting {
+    usecase (アプリを設定する)       as Setting_1
+    usecase (メニューに戻る)         as Setting_2
+  }
+
 }
-
-rectangle Nisshi {
-usecase (日誌を表示する) as UC2_1
-usecase (日誌を編集する) as UC2_2
-usecase (日誌を保存する) as UC2_3
-usecase (日誌をPDF保存する) as UC2_4
-usecase (日誌を医療関係者に渡す) as UC2_5
-usecase (メニューに戻る) as UC3_1
-}
-
-rectangle Setting {
-usecase (アプリを設定する) as UC4_1
-usecase (メニューに戻る) as UC4_2
-}
-
-}
-
-UC1_1 -down-|> UC_Main
-UC_Main -down-|> UC2_1
-UC_Main -down-|> UC4_1
-
-UC2_1 -|> UC2_2
-UC2_1 -|> UC3_1
-UC2_1 -down-|> UC2_4
-
-UC2_2 -down-|> UC2_3
-UC2_2 -|> UC3_1
-
-UC2_4 -|> UC2_5
-
-UC3_1 -|> UC_Main
-
-UC4_1 -|> UC4_2
-UC4_2 -|> UC_Main
 
 ' 関係リンク
-MU --> (UC1_1)
-(UC2_5) --> MED
+AppStartup  --> Menu
+Menu       <--> Nisshi
+Menu       <--> Setting
+MU          --> MED
+MU          --> AppStartup
+ExportPDF   --> ToMED
+ToMED       --> MED
 @enduml
 ```
