@@ -1,6 +1,6 @@
 ```puml
 @startuml
-title 修正後のテーブル構造（ER図）
+title テーブル構造（ER図）
 
 ' 利用者情報
 entity "users" {
