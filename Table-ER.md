@@ -1,100 +1,113 @@
 ```puml
 @startuml
-title テーブル構造（ER図）
+title 修正後のテーブル構造（ER図）
 
-' ユーザ情報
-entity "User"{
-  +ID [PK]
+' 利用者情報
+entity "users" {
+  +id [PK]
   ==
-  #User_id:varchar(50)
-  User_name:nvarchar(50)
-  CreatedDate:datetime
-  UpdatedDate:datetime
-  DeletedDate:datetime
+  user_id:varchar(50) [UK]
+  user_name:varchar(50)
+  email:varchar(255)
+  password:varchar(255)
+  role:enum('user','medical')
+  created:datetime
+  modified:datetime
+  deleted:datetime
+  --
+  indexes:
+  - idx_user_id
 }
 
-' 睡眠状態
-entity "Sleep_status"{
-  +ID [PK]
+' 睡眠状態マスタ
+entity "sleep_statuses" {
+  +id [PK]
   ==
-  Status_name:nvarchar(100)
-  Status_comments:nvarchar(100)
-}
-
-' 睡眠記録
-entity "Sleep_nisshi"{
-  +ID [PK]
-  ==
-  #User_id [FK(User,ID)]
-  #Nisshi_date:date
-  Status_1200 [FK(Sleep_status,ID)]
-  Status_1230 [FK(Sleep_status,ID)]
-  Status_1300 [FK(Sleep_status,ID)]
-  Status_1330 [FK(Sleep_status,ID)]
-  Status_1400 [FK(Sleep_status,ID)]
-  Status_1430 [FK(Sleep_status,ID)]
-  Status_1500 [FK(Sleep_status,ID)]
-  Status_1530 [FK(Sleep_status,ID)]
-  Status_1600 [FK(Sleep_status,ID)]
-  Status_1630 [FK(Sleep_status,ID)]
-  Status_1700 [FK(Sleep_status,ID)]
-  Status_1730 [FK(Sleep_status,ID)]
-  Status_1800 [FK(Sleep_status,ID)]
-  Status_1830 [FK(Sleep_status,ID)]
-  Status_1900 [FK(Sleep_status,ID)]
-  Status_1930 [FK(Sleep_status,ID)]
-  Status_2000 [FK(Sleep_status,ID)]
-  Status_2030 [FK(Sleep_status,ID)]
-  Status_2100 [FK(Sleep_status,ID)]
-  Status_2130 [FK(Sleep_status,ID)]
-  Status_2200 [FK(Sleep_status,ID)]
-  Status_2230 [FK(Sleep_status,ID)]
-  Status_2300 [FK(Sleep_status,ID)]
-  Status_2330 [FK(Sleep_status,ID)]
-  Status_2400 [FK(Sleep_status,ID)]
-  Status_2430 [FK(Sleep_status,ID)]
-  Status_0100 [FK(Sleep_status,ID)]
-  Status_0130 [FK(Sleep_status,ID)]
-  Status_0200 [FK(Sleep_status,ID)]
-  Status_0230 [FK(Sleep_status,ID)]
-  Status_0300 [FK(Sleep_status,ID)]
-  Status_0330 [FK(Sleep_status,ID)]
-  Status_0400 [FK(Sleep_status,ID)]
-  Status_0430 [FK(Sleep_status,ID)]
-  Status_0500 [FK(Sleep_status,ID)]
-  Status_0530 [FK(Sleep_status,ID)]
-  Status_0600 [FK(Sleep_status,ID)]
-  Status_0630 [FK(Sleep_status,ID)]
-  Status_0700 [FK(Sleep_status,ID)]
-  Status_0730 [FK(Sleep_status,ID)]
-  Status_0800 [FK(Sleep_status,ID)]
-  Status_0830 [FK(Sleep_status,ID)]
-  Status_0900 [FK(Sleep_status,ID)]
-  Status_0930 [FK(Sleep_status,ID)]
-  Status_1000 [FK(Sleep_status,ID)]
-  Status_1030 [FK(Sleep_status,ID)]
-  Status_1100 [FK(Sleep_status,ID)]
-  Status_1130 [FK(Sleep_status,ID)]
-  CreatedDate:datetime
-  UpdatedDate:datetime
-  DeletedDate:datetime
+  status_name:varchar(100)
+  status_code:varchar(20)
+  status_description:text
+  display_order:int
+  is_active:boolean
+  created:datetime
+  modified:datetime
 }
 
 ' 睡眠記録
-entity "Sleep_comments"{
-  +ID [PK]
+entity "sleep_diaries" {
+  +id [PK]
   ==
-  #Sleep_nisshi_id [FK(Sleep_nisshi,ID)]
-  Comment_time:datetime
-  Comments:nvarchar(100)
-  CreatedDate:datetime
-  UpdatedDate:datetime
-  DeletedDate:datetime
+  #user_id [FK(users,id)]
+  diary_date:date
+  memo:text
+  created:datetime
+  modified:datetime
+  deleted:datetime
+  --
+  indexes:
+  - idx_user_diary_date
+}
+
+' 睡眠時間別状態
+entity "sleep_time_entries" {
+  +id [PK]
+  ==
+  #sleep_diary_id [FK(sleep_diaries,id)]
+  #status_id [FK(sleep_statuses,id)]
+  time_slot:time
+  created:datetime
+  modified:datetime
+  --
+  indexes:
+  - idx_diary_time
+}
+
+' 睡眠記録コメント
+entity "sleep_comments" {
+  +id [PK]
+  ==
+  #sleep_diary_id [FK(sleep_diaries,id)]
+  comment_time:datetime
+  comment:text
+  created:datetime
+  modified:datetime
+  deleted:datetime
+  --
+  indexes:
+  - idx_diary_comment_time
+}
+
+' PDF出力履歴
+entity "pdf_exports" {
+  +id [PK]
+  ==
+  #sleep_diary_id [FK(sleep_diaries,id)]
+  exported_by:int [FK(users,id)]
+  file_path:varchar(255)
+  exported_at:datetime
+  created:datetime
+}
+
+' アクティビティログ
+entity "activity_logs" {
+  +id [PK]
+  ==
+  #user_id [FK(users,id)]
+  action:varchar(50)
+  target_table:varchar(50)
+  target_id:int
+  details:text
+  ip_address:varchar(45)
+  created:datetime
 }
 
 ' リレーション
-User ||--o{ Sleep_nisshi
-Sleep_status ||--o{ Sleep_nisshi
-Sleep_nisshi ||--o{ Sleep_comments
+users ||--o{ sleep_diaries
+users ||--o{ activity_logs
+users ||--o{ pdf_exports
+sleep_diaries ||--o{ sleep_time_entries
+sleep_diaries ||--o{ sleep_comments
+sleep_diaries ||--o{ pdf_exports
+sleep_statuses ||--o{ sleep_time_entries
+
 @enduml
 ```
